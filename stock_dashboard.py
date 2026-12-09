@@ -17,6 +17,30 @@ st.set_page_config(
     layout="wide"
 )
 
+# Custom CSS to shrink st.metric font sizes and prevent HK$7xx truncation
+st.markdown(
+    """
+    <style>
+    [data-testid="stMetricValue"] {
+        font-size: 1.25rem !important;
+        line-height: 1.2 !important;
+    }
+    [data-testid="stMetricValue"] > div {
+        white-space: nowrap !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+    }
+    [data-testid="stMetricLabel"] {
+        font-size: 0.85rem !important;
+    }
+    [data-testid="stMetricDelta"] {
+        font-size: 0.80rem !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 st.title("📊 Multi-Layer Stock Scorecard & Forecast Dashboard")
 st.markdown(
     "Comprehensive 6-panel analytical scorecard for **HSBC Holdings (0005.HK)**, "
@@ -386,8 +410,8 @@ def render_scorecard():
     with col_trend:
         st.subheader("1️⃣ Price & Trend Panel")
         t_c1, t_c2, t_c3 = st.columns(3)
-        t_c1.metric("52-Week Low / High", f"HK${low_52w:,.2f} – {high_52w:,.2f}", f"{pos_52w:.0f}% of Range")
-        t_c2.metric("SMA 20 / SMA 50", f"{latest['SMA20']:,.2f} / {latest['SMA50']:,.2f}")
+        t_c1.metric("52-Week Range", f"{low_52w:,.1f} – {high_52w:,.1f}", f"{pos_52w:.0f}% of Range")
+        t_c2.metric("SMA 20 / SMA 50", f"{latest['SMA20']:,.1f} / {latest['SMA50']:,.1f}")
         sma200_disp = f"HK${latest['SMA200']:,.2f}" if pd.notna(latest["SMA200"]) else "N/A"
         t_c3.metric("200-Day SMA", sma200_disp, "Above 200D" if pd.notna(latest["SMA200"]) and latest["Close"] > latest["SMA200"] else "Below 200D")
 
@@ -534,8 +558,8 @@ def render_scorecard():
             )
             f2.metric(
                 "80% Confidence Interval",
-                f"HK${fc['ci_low']:,.2f} – {fc['ci_high']:,.2f}",
-                "Probabilistic Range"
+                f"{fc['ci_low']:,.1f} – {fc['ci_high']:,.1f}",
+                "HKD Range"
             )
             f3.metric(
                 "Upward Direction Prob.",
